@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>from here.</title>
+<meta name="theme-color" content="#E6D1B4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="from here">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="card head">
+    <p class="dates">01 DEC — 15 DEC 2026</p>
+    <h1>from here.</h1>
+    <p class="sub">A small experiment in living.</p>
+    <hr>
+    <p class="mantra" id="mantra"></p>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+
+  <button class="spiral" id="spiralBtn" type="button">
+    <span class="spiral-line">I want my attention back.</span>
+    <span class="spiral-icon" data-icon="anchor"></span>
+    <span class="spiral-label">I'm spiralling</span>
+  </button>
+
+  <main id="view"></main>
+</div>
+
+<!-- spiral overlay -->
+<section class="calm" id="calm" hidden>
+  <button class="calm-skip" id="calmSkip" type="button">skip</button>
+  <div class="calm-stage" id="calmBreath">
+    <div class="breath"><div class="breath-dot" id="breathDot"></div></div>
+    <p class="breath-word" id="breathWord">Breathe in</p>
+    <p class="breath-count" id="breathCount"></p>
+  </div>
+  <div class="calm-stage" id="calmBack" hidden>
+    <span class="calm-icon" data-icon="anchor"></span>
+    <p class="calm-small">Today's anchor</p>
+    <p class="calm-anchor" id="calmAnchor"></p>
+    <p class="calm-line">A change in my emotional state does not require a change in my life direction.</p>
+    <button class="calm-back" id="calmDone" type="button">I'm back</button>
+  </div>
+</section>
+
+<!-- outreach sheet -->
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="sheet" hidden></section>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
