@@ -28,7 +28,7 @@ document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = ic(el.data
 
 /* ---------- options ---------- */
 const ENERGY = [['low','🪫','low'],['ok','🙂','ok'],['good','⚡','good']];
-const MOOD = [['flat','😶','flat'],['anxious','😰','anxious'],['calm','😌','calm'],['excited','🤩','excited'],['frustrated','😤','frustrated']];
+const MOOD = [['flat','😶','Flat'],['anxious','😰','Anxious'],['grieving','😔','Grieving'],['calm','😌','Calm'],['excited','🤩','Excited'],['frustrated','😤','Frustrated']];
 const CYCLE = [['missing','moon','Missing'],['dreaming','cloud','Dreaming'],['excited','sparkles','Excited'],['reality','mountain','Reality'],['doubting','storm','Doubting'],['steady','anchor','Steady']];
 const PRACTICE = [['sent','📨','sent it anyway'],['no','🛡️','handled a no'],['back','🔁','came back after a memory'],['done','✅','finished without perfecting'],['dir','🧭','kept direction']];
 const CARE = [['body','🚿','Body'],['home','🧹','Home'],['food','🥣','Food'],['rest','🌙','Rest']];
@@ -36,8 +36,17 @@ const JOY = [['create','🎨','Creating'],['laugh','😂','Laughing'],['jack','�
 const ADJUST = [['package','📦','package'],['workflow','⚙️','workflow'],['day','🌤️','the day']];
 const TYPES = [['hotel','🏨','hotel'],['restaurant','🍽️','restaurant'],['clinic','🩺','clinic'],['vet','🐾','vet'],['coach','🏋️','coach'],['agency','🏢','agency']];
 const RESP = [['waiting','⏳','waiting'],['interested','✨','interested'],['price','💬','asked price'],['objection','🤔','objection'],['no','🙅','no'],['booked','📅','booked']];
-const MULTI = new Set(['practised','care','enjoyed','adjusted']);
-const MANTRAS = ['Reassess the package, not the career.','Reassess the workflow, not your potential.','Reassess the day, not your life.'];
+const MULTI = new Set(['moods','practised','care','enjoyed','adjusted']);
+const MANTRAS = [
+  'Reassess the package, not the career.',
+  "I don't know yet. That's why I'm doing the experiment.",
+  'Reassess the workflow, not your potential.',
+  'An idea is not an obligation.',
+  'Reassess the day, not your life.',
+  'Make myself bigger and the task smaller.',
+  'My suffering does not need to remain active in order to remain valid.',
+  'I can experience disappointment without changing direction.'
+];
 
 /* ---------- dates ---------- */
 const pad = n => String(n).padStart(2,'0');
@@ -72,7 +81,7 @@ function toast(t){
 }
 
 /* mantra: one line a day, rotating */
-{ const n = Math.round((dateOf(TODAY) - dateOf(START)) / 864e5); $('#mantra').textContent = MANTRAS[((n % 3) + 3) % 3]; }
+{ const n = Math.round((dateOf(TODAY) - dateOf(START)) / 864e5), L = MANTRAS.length; $('#mantra').textContent = MANTRAS[((n % L) + L) % L]; }
 
 /* tabs */
 function renderTabs(){
@@ -120,7 +129,7 @@ function renderToday(){
   </section>
 
   <section class="card"><h2>Energy</h2><div class="row" style="--n:3">${tiles('energy',ENERGY,'big')}</div></section>
-  <section class="card"><h2>Mood</h2><div class="row" style="--n:5">${tiles('mood',MOOD)}</div></section>
+  <section class="card"><h2>Mood</h2><div class="row six" style="--n:6">${tiles('moods',MOOD)}</div></section>
   <section class="card"><h2>Where am I right now?</h2><div class="row six" style="--n:6">${tiles('cycle',CYCLE,'',true)}</div>
     <p class="hint">Notice where you are. No stage is a failure.</p></section>
 
@@ -265,9 +274,9 @@ function renderProgress(){
   </section>
   <section class="card"><h2>1 — 14 December</h2>
     <div class="cal">${days.map(k => {
-      const d = S.days[k] || {}, m = optOf(MOOD, d.mood)[1];
+      const d = S.days[k] || {}, mk = (d.moods || [])[0], m = optOf(MOOD, mk)[1];
       const has = logged(k);
-      return `<button class="day${has ? '' : ' off'}${k===TODAY ? ' today' : ''}" data-goto="${k}" ${k > TODAY ? 'disabled' : ''} aria-label="${k}">${d.mood ? m : (has ? '·' : '')}<small>${+k.slice(8)}</small></button>`;
+      return `<button class="day${has ? '' : ' off'}${k===TODAY ? ' today' : ''}${(d.moods||[]).length > 1 ? ' many' : ''}" data-goto="${k}" ${k > TODAY ? 'disabled' : ''} aria-label="${k}">${mk ? m : (has ? '·' : '')}<small>${+k.slice(8)}</small></button>`;
     }).join('')}</div>
     <div class="review">${ic('flag')}<div><b>15 December · review day</b><span>Look back at the dots and the ideas you parked.</span></div></div>
   </section>
@@ -367,14 +376,14 @@ function breathe(){
 }
 function showBack(){
   clearTimeout(breathTimer);
-  const a = (day(TODAY).anchor || '').trim();
-  $('#calmAnchor').textContent = a || 'One small thing, right now.';
   $('#calmBreath').hidden = true; $('#calmBack').hidden = false; $('#calmSkip').hidden = true;
 }
 $('#calmSkip').addEventListener('click', showBack);
-$('#calmDone').addEventListener('click', () => {
+$('#calmBack').addEventListener('click', e => {
+  const b = e.target.closest('[data-return]'); if (!b) return;
   const d = day(TODAY);
   d.returns = (d.returns || 0) + 1;
+  (d.returnedTo ||= []).push(b.dataset.return);
   d.practised ||= []; if (!d.practised.includes('back')) d.practised.push('back');
   save();
   calm.classList.remove('show');
