@@ -134,6 +134,7 @@ const P = {
   edit:'<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>',
   layers:'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
   link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
   /* custom, same line style */
   dots:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
   check2:'<path d="M20 6 9 17l-5-5"/>',
@@ -1396,9 +1397,134 @@ const INVITES = {
   music:    ['MUSIC', "Let's play something you love.", 'One song, properly. Nothing else on.', 'See what it brings back.', "Let's do that"],
   create:   ['CREATIVE PLAY', "Let's make something just for you.", 'A sketch, a photo, a few lines.', 'Nobody needs to see it.', "Let's try it"],
   connect:  ['CONNECTION', "Let's reach someone.", 'Send a warm message to someone safe, or call someone you like.', 'Just say hi.', "Let's do that"],
+  files:    ['FILES', "Let's clear a little space.", '', 'Small, satisfying, done.', "Let's do that"],
   rest:     ['REST', "Let's rest properly.", 'Somewhere comfortable, phone in another room, for a set time.', "Then we'll see.", "Let's do that"],
 };
 const inviteOf = a => INVITES[a.id] || [catName(a.cat).toUpperCase(), `Let's do a little ${a.name.toLowerCase()}.`, 'Just this little part.', 'See what happens.', "Let's try it"];
+
+/* three versions of every activity: not much / a little / quite a bit
+   id: [direction, [titles], [minutes], [how I begin], [intros], name?, icon?, heading for "not much"?] */
+const LEVELS = {
+  camera:   ['work', ['Explore one setting','Practise a technique','Shoot a sequence'], [5,30,60],
+    ['Pick one setting and see what it does.','Pick one technique and try it five ways.','Plan five shots and shoot them.'],
+    ['Pick up your camera. Find something in the room that catches your eye. Try capturing it in three different ways.',
+     'Choose one technique, a slow pan, shallow focus, a reveal, and play with it on something ordinary.',
+     'Go out and shoot a little sequence: something wide, a detail, a movement, an ending.'], null, null, 'Get curious again.'],
+  workshop: ['work', ['Tidy one slide','Improve one section','Develop a module'], [10,30,60],
+    ['Open the workshop and pick one slide.','Pick one section and make it clearer.','Outline one new module.'],
+    ["Open the workshop and find one slide you'd like to look nicer. Just that one.",
+     "Find one section you're curious about making better. Experiment with it.",
+     'Give one new module a shape: what people learn, what they try, what they take home.']],
+  income:   ['work', ['Organise contacts','Send one message','Prepare an offer'], [10,30,60],
+    ['Open your list of places to write to.','Write one message to one place.','Outline one offer, start to price.'],
+    ['Put a few names in order. Who would you love to work with?',
+     "Let's give one potential opportunity a chance to exist. One message, one place.",
+     'Work on one offer without needing to know where it will lead.']],
+  files:    ['work', ['Sort a few files','Clear one folder','Tidy the whole desktop'], [5,15,30],
+    ['Open Downloads and sort five files.','Pick one folder and clear it.','Clear the desktop into folders.'],
+    ['Open your downloads and give five files a proper home. Small, satisfying, done.',
+     'Pick one messy folder and make it calm again.',
+     'Clear the whole desktop. Everything gets a place.'], 'Sort files', 'folder'],
+  apartment:['life', ['Clear one surface','Tidy one room','Deep clean'], [5,15,30],
+    ['Clear one surface.','Tidy one room, only what you can see.','Choose one deep job: kitchen, bathroom or floors.'],
+    ["Let's make one little corner of your apartment feel lovely again. Just one surface.",
+     'Put some music on and give one room its calm back.',
+     'Pick one proper job and enjoy how it looks afterwards.']],
+  care:     ['life', ['Wash face','Shower','Full care routine'], [5,15,30],
+    ['Wash your face with warm water.','Get into the shower.','Shower, then skin, hair or nails.'],
+    ['Warm water on your face, a soft towel, something comfortable to put on.',
+     'Warm water, freshly washed hair, clean clothes. Imagine how much more comfortable you might feel afterwards.',
+     'A slow shower, then skin, hair, nails. Take your time with yourself.']],
+  yoga:     ['life', ['Gentle stretching','15-minute Pilates','Full workout'], [5,15,45],
+    ['Get onto the mat and stretch gently.','Put on a 15-minute Pilates class.','Do a full workout.'],
+    ['Put on something comfortable and get onto the mat. Give your body some attention after spending so much time in your head.',
+     'Fifteen minutes of Pilates. Your body leads, your head can rest.',
+     'A full workout. Feel strong for a while.'], 'Movement'],
+  food:     ['life', ['Tea or a snack','A simple meal','Cook something you love'], [5,20,40],
+    ['Put the kettle on.','Make a simple meal.','Cook something you love.'],
+    ['Put the kettle on. Something warm in your hands.',
+     'Make yourself a simple, proper meal, and sit down to eat it.',
+     'Put on some music and make yourself something you would genuinely enjoy eating.']],
+  walk:     ['life', ['Round the block','A proper walk','A long walk'], [5,20,40],
+    ['Shoes on, out the door.','Walk somewhere you like.','Take a long walk, no podcast.'],
+    ['Shoes on, out the door, round the block. Notice the air.',
+     'Walk somewhere you like. Notice the light and the street.',
+     'A long walk with no plan. See where you end up.']],
+  rest:     ['life', ['Close your eyes','Rest without screens','A proper nap'], [5,15,30],
+    ['Sit somewhere comfortable and close your eyes.','Rest somewhere quiet, phone in another room.','Lie down for a proper nap, alarm set.'],
+    ['Somewhere comfortable, eyes closed, a few slow breaths.',
+     'Phone in another room, somewhere soft, for a set time.',
+     'A proper nap, alarm set, so you wake up to something.']],
+  thai:     ['personal', ['Review five words','One lesson','Conversation practice'], [3,10,20],
+    ['Open the app and say five words aloud.','Do one lesson.','Practise a conversation out loud.'],
+    ["Something completely unrelated to everything that's been weighing on you. Five words. See what you remember.",
+     'One lesson. Say everything out loud.',
+     'Have a little conversation: with an app, a recording or yourself.']],
+  reading:  ['personal', ['Two pages','Ten minutes','A chapter'], ['2 pages',10,30],
+    ['Read two pages.','Read for ten minutes, phone away.','Read one chapter.'],
+    ["Two pages of somebody else's story. That's all.",
+     "Make yourself comfortable and get lost in somebody else's story for a little while.",
+     'A whole chapter. Somewhere cosy, phone in another room.']],
+  jack:     ['personal', ['A cuddle','Play or a short walk','A real adventure'], [5,15,30],
+    ['Call Jack over.','Play with Jack or take him out.','Take Jack somewhere new.'],
+    ['A few minutes of his full attention, and yours.',
+     "A game or a short walk. He'll make it fun.",
+     'Somewhere new for both of you. Watch him explore.']],
+  music:    ['personal', ['One song','An album side','Play or make music'], [5,15,30],
+    ['Play one song you love.','Put on an album and only listen.','Play or make some music.'],
+    ['One song you love, properly. Nothing else on.',
+     'Half an album, start to finish. See what it brings back.',
+     'Play something, make something, sing along. Badly is fine.']],
+  create:   ['personal', ['One tiny sketch','Play with an idea','Make something for you'], [5,20,45],
+    ['Put a pen and paper on the table.','Play with one idea, no goal.','Make something just for you.'],
+    ['A sketch, a photo, a few lines. Nobody needs to see it.',
+     'Take one idea and play with it. No goal, no audience.',
+     'Make something just for you, for the joy of it.']],
+  connect:  ['personal', ['One warm message','A call','Meet someone'], [5,15,30],
+    ['Send one warm message to someone safe.','Call someone you like.','Make a plan to meet someone.'],
+    ['A warm message to someone safe. Just say hi.',
+     'Call someone you like. Ask how they are.',
+     'Meet someone in person. Coffee, a walk, anything.']],
+};
+const DIR_OF_CAT = { financial:'work', creative:'work', body:'life', home:'life', learning:'personal', pleasure:'personal' };
+const CAT_OF_DIR = { work:'creative', life:'home', personal:'pleasure' };
+DP.dirs ||= [
+  { id:'work', name:'Work', line:'Make something, move something forward.', icon:'briefcase' },
+  { id:'life', name:'Life', line:'Look after yourself and your surroundings.', icon:'house' },
+  { id:'personal', name:'Personal', line:'Explore, learn or enjoy something.', icon:'bookOpen' },
+];
+const dirOf = id => DP.dirs.find(d => d.id === id);
+const ENERGY_LV = [
+  ['Not much', 'Something easy to get me moving.', 'batteryLow', 'Something easy.', 'LOW ENERGY'],
+  ['A little', 'I could do something manageable.', 'batteryMid', 'Something manageable.', 'MEDIUM ENERGY'],
+  ['Quite a bit', "I'm ready to get into something.", 'batteryFull', 'Something to get into.', 'HIGH ENERGY'],
+];
+/* update saved activities: new versions only where she hasn't changed anything */
+{
+  const OLD = Object.fromEntries(ACTS.map(x => [x[0], x]));
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (!DP.acts.some(a => a.id === 'files')) DP.acts.push({ id:'files', name:'Sort files', icon:'folder', cat:'creative', sub:'A clear desk', dur:[5,15,30], steps:['','',''], on:true, fresh:true });
+  DP.acts.forEach(a => {
+    const L = LEVELS[a.id];
+    if (!L){ a.dir ||= DIR_OF_CAT[a.cat] || 'personal'; a.titles ||= a.steps.map(s => s.replace(/\.$/, '')); a.intros ||= ['','','']; return; }
+    if (a.titles) return;
+    const [dir, titles, dur, steps, intros, name, icon] = L, o = OLD[a.id];
+    a.dir = dir; a.titles = titles; a.intros = intros;
+    if (!a.adj && (a.fresh || (o && same(a.dur, o[5])))) a.dur = dur;
+    if (!a.adj && (a.fresh || (o && same(a.steps, o[6])))) a.steps = steps;
+    if (name && (a.fresh || (o && a.name === o[1]))) a.name = name;
+    if (icon) a.icon = icon;
+    delete a.fresh;
+  });
+  save();
+}
+const headOf = (a, lv) => (lv === 0 && LEVELS[a.id]?.[7]) || inviteOf(a)[1];
+const asideOf = (a, lv) => a.id === 'camera' && lv === 0 ? 'Nothing to publish. Nothing to prove. Just explore.' : inviteOf(a)[3];
+const introOf = (a, lv) => a.intros?.[lv] || (lv === 1 && INVITES[a.id]?.[2]) || 'Just this little part. See what happens.';
+function matchesFor(dir, lv){
+  const A = onActs().filter(a => (a.dir || DIR_OF_CAT[a.cat]) === dir);
+  return [...A.filter(a => !doneToday(a.id) && !a.rare), ...A.filter(a => !doneToday(a.id) && a.rare), ...A.filter(a => doneToday(a.id))];
+}
 
 /* a task she left on purpose stays waiting, with its time */
 const waiting = () => DP.timer && DP.timer.away && DP.timer.mode === 'work' && !DP.timer.ended ? DP.timer : null;
@@ -1422,12 +1548,12 @@ function openResume(){
 }
 function openLibrary(){
   if (X) closePx();
-  N = { mode:'lib' };
+  N = { mode:'dir' };
   if (dpEl.hidden) showDp(); else drawDp();
 }
 function baseN(id, o = {}){
   const a = actOf(id);
-  return { mode:'now', id, lv: a?.start ? 0 : capI(capOf()), small:false, tiny:false, mins:null, line:o.line || '', fromGrid:!!o.fromGrid, random:!!o.random, seen:[id, ...(o.seen || [])] };
+  return { mode:'now', id, lv: o.lv ?? capI(capOf()), tiny:false, mins:null, line:o.line || '', from:o.from || '', back:o.back || null, seen:[id, ...(o.seen || [])] };
 }
 
 /* ---- "What can I do now?" ---- */
@@ -1435,8 +1561,10 @@ const dpEl = $('#dp');
 let N = null; // { mode, id, chip, tiny, title, line, seen }
 const levelOf = chip => chip >= 30 ? 2 : chip >= 10 ? 1 : 0;
 const chipFromCap = () => [5,10,30][capI(capOf())];
+const curLv = () => actOf(N.id)?.start ? 0 : (N.lv ?? 1);
+const dpTop = back => `<div class="px-top">${back ? `<button data-n="back" aria-label="Back">${ic('arrowLeft')}</button>` : '<span></span>'}<span class="px-brand">plia.</span><button data-n="close" aria-label="Close">${ic('x')}</button></div>`;
 function sessionOf(){
-  const a = actOf(N.id), lv = N.small || a.start ? 0 : (N.lv ?? 1);
+  const a = actOf(N.id), lv = curLv();
   if (N.resume){ const T = DP.timer; return { mins: Math.max(1, Math.ceil(dpLeft() / 60)), text: withRoutine(a, a.steps[0]), left: dpLeft() }; }
   const def = N.tiny ? 2 : minsOf(a.dur[lv]);
   const text = N.tiny ? 'Just begin. Two minutes, then decide.' : (a.steps[lv] || a.steps[0]);
@@ -1468,38 +1596,53 @@ function closeDp(){
 const mmss = s => { s = Math.max(0, Math.ceil(s)); return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`; };
 function drawDp(){
   const T = DP.timer;
-  dpEl.classList.toggle('dark', N.mode === 'timer' || N.mode === 'end');
+  dpEl.classList.toggle('dark', ['timer','end','now'].includes(N.mode));
   let h;
   if (N.mode === 'check') h = drawCheck();
-  else if (N.mode === 'lib'){
-    const w = waiting(), lv = capI(capOf());
-    h = `<div class="px-top"><span></span><span class="px-brand">plia.</span><button data-n="close" aria-label="Close">${ic('x')}</button></div>
+  else if (N.mode === 'dir'){
+    const w = waiting();
+    h = `${dpTop(false)}
       <h2 class="lib-h">Let's do something else.</h2>
-      ${w ? `<button class="g-wait" data-n="resume">${ic('play')}<span><b>Back to ${esc(actOf(w.id)?.name || 'it')}</b><small>${mmss(dpLeft())} left</small></span>${ic('right')}</button>` : ''}
-      <div class="agrid">${onActs().map(a => `<button data-n="pickAct" data-id="${a.id}">${ic(a.icon)}<b>${esc(a.name)}</b><small>${esc(lab(a.dur[a.start ? 0 : lv]))}</small></button>`).join('')}</div>
-      <button class="px-go" data-n="random">${ic('shuffle')}Pick something for me</button>`;
+      <div class="rows3">${DP.dirs.map(d => `<button data-n="dir" data-v="${d.id}">${ic(d.icon)}<span><b>${esc(d.name)}</b><small>${esc(d.line)}</small></span>${ic('right')}</button>`).join('')}</div>
+      <div class="sec-links">
+        <button data-n="random">${ic('shuffle')}Pick something for me</button>
+        ${w ? `<button data-n="resume">${ic('play')}Back to ${esc(actOf(w.id)?.name || 'it')} · ${mmss(dpLeft())} left</button>` : ''}
+      </div>`;
+  }
+  else if (N.mode === 'energy'){
+    h = `${dpTop(true)}
+      <h2 class="lib-h">How much have you got in you?</h2>
+      <div class="rows3">${ENERGY_LV.map(([t,l,i],k) => `<button data-n="lv" data-v="${k}">${ic(i)}<span><b>${t}</b><small>${l}</small></span></button>`).join('')}</div>`;
+  }
+  else if (N.mode === 'match'){
+    const L = matchesFor(N.dir, N.lv), n = L.length, start = n ? (N.page * 3) % n : 0;
+    const items = n <= 3 ? L : [0,1,2].map(k => L[(start + k) % n]);
+    h = `${dpTop(true)}
+      <p class="m-kick">${esc((dirOf(N.dir)?.name || '').toUpperCase())} · ${ENERGY_LV[N.lv][4]}</p>
+      <h2 class="lib-h">${ENERGY_LV[N.lv][3]}</h2>
+      <div class="rows3">${items.map(a => `<button data-n="pickAct" data-id="${a.id}">${ic(a.icon)}<span><b>${esc(a.titles?.[N.lv] || a.name)}</b><small>${esc(lab(a.dur[N.lv]))}</small></span>${ic('right')}</button>`).join('')}</div>
+      ${n > 3 ? `<button class="m-more" data-n="more">${ic('refresh')}Something else</button>` : ''}
+      ${!n ? '<p class="hint center">Nothing here yet. You can add one in All practices, behind ···.</p>' : ''}`;
   }
   else if (N.mode === 'now'){
-    const a = actOf(N.id), ses = sessionOf(), [kick, head, inv, aside, go] = inviteOf(a);
-    const little = N.small || N.tiny || N.resume;
-    h = `<div class="px-top">${N.fromGrid || N.resume ? `<button data-n="grid" aria-label="Back">${ic('arrowLeft')}</button>` : '<span></span>'}<span class="px-brand">plia.</span><button data-n="close" aria-label="Close">${ic('x')}</button></div>
+    const a = actOf(N.id), ses = sessionOf(), lv = curLv(), aside = asideOf(a, lv);
+    h = `${dpTop(['match','random'].includes(N.from) || N.resume)}
       ${N.line ? `<p class="dp-line"><em>${esc(N.line)}</em></p>` : ''}
-      <div class="inv"><div class="swap">
-        <p class="inv-kick">${esc(kick)}</p>
+      <div class="inv2"><div class="swap">
         <div class="px-icon">${ic(a.icon)}</div>
-        <h2 class="inv-h">${N.resume ? `Let's get back to it.` : little ? 'Just this little part.' : esc(head)}</h2>
-        <p class="inv-t">${esc(little ? ses.text : inv)}</p>
-        ${!little && aside ? `<p class="inv-a">${esc(aside)}</p>` : ''}
-        ${little && !N.resume ? `<p class="inv-a">We'll take it from there.</p>` : ''}
+        <p class="inv-kick">${esc(N.resume ? a.name : N.tiny ? 'Just begin' : (a.titles?.[lv] || a.name))}</p>
+        <h2 class="inv-h">${N.resume ? "Let's get back to it." : N.tiny ? 'Just this little part.' : esc(headOf(a, lv))}</h2>
+        <p class="inv-t">${esc(N.resume ? ses.text : N.tiny ? 'Just begin. Two minutes, then decide.' : introOf(a, lv))}</p>
+        ${!N.tiny && !N.resume && aside ? `<p class="inv-a"><em>${esc(aside)}</em></p>` : ''}
         ${a.enjoy ? `<p class="inv-e"><em>What you enjoy about it: ${esc(a.enjoy)}</em></p>` : ''}
       </div></div>
       ${N.resume
-        ? `<div class="inv-time"><b>${mmss(ses.left)}</b></div>
-           <button class="px-go" data-n="back2it">${ic('play')}Back to it</button>`
-        : `<div class="inv-time"><button data-n="minus" aria-label="Less time">${ic('minus')}</button><b>${mmss(ses.mins * 60)}</b><button data-n="plus" aria-label="More time">${ic('plus')}</button></div>
-           <button class="px-go" data-n="start">${esc(go)}</button>
-           <div class="inv-links"><button data-n="smaller" ${N.tiny ? 'disabled' : ''}>Make it smaller</button><span aria-hidden="true">·</span><button data-n="else">Something else</button></div>
-           <button class="px-link" data-n="notworking">This one isn't working for me</button>`}`;
+        ? `<button class="px-go" data-n="back2it">${ic('play')}Back to it · ${mmss(ses.left)} left</button>`
+        : `<div class="inv-mins"><button data-n="minus" aria-label="Less time">${ic('minus')}</button><span>${ses.mins} min</span><button data-n="plus" aria-label="More time">${ic('plus')}</button></div>
+           <button class="px-go" data-n="start">Start · ${ses.mins} min</button>
+           <div class="inv-links"><button data-n="smaller" ${N.tiny ? 'disabled' : ''}>Make it easier</button><span aria-hidden="true">·</span><button data-n="else">Something else</button></div>
+           <button class="px-link" data-n="notimer">No timer, I'll just start</button>
+           <button class="px-link quiet" data-n="notworking">This one isn't working for me</button>`}`;
   } else {
     const a = actOf(T.id) || { name:'Practice', icon:'timer' }, brk = T.mode === 'break';
     const over = N.mode === 'end';
@@ -1559,13 +1702,13 @@ dpEl.addEventListener('click', e => {
     close: closeDp,
     notworking: () => openCheck(N.id),
     chip: () => { N.chip = +b.dataset.v; N.tiny = false; drawDp(); },
-    smaller: () => { N.mins = null; if (!N.small && !actOf(N.id).start) N.small = true; else N.tiny = true; drawDp(); },
+    smaller: () => { N.mins = null; if (curLv() > 0) N.lv = curLv() - 1; else N.tiny = true; drawDp(); },
     else: () => {
       signal(N.id);
-      if (!N.random){ N = { mode:'lib' }; return drawDp(); }
-      const cat = actOf(N.id).cat;
-      const id = suggest(CATS.map(c => c[0]).filter(c => c !== cat), N.seen) || suggest(null, N.seen) || suggest(null, [N.id]);
-      if (id){ N = baseN(id, { fromGrid:true, random:true, seen:N.seen.slice(-5) }); }
+      if (N.from === 'match' && N.back){ N = { mode:'match', ...N.back, page:(N.back.page || 0) + 1 }; return drawDp(); }
+      if (N.from !== 'random'){ N = { mode:'dir' }; return drawDp(); }
+      const id = suggest(null, N.seen) || suggest(null, [N.id]);
+      if (id){ N = baseN(id, { lv:1, from:'random', seen:N.seen.slice(-5) }); }
       drawDp();
     },
     rest: () => {
@@ -1581,9 +1724,19 @@ dpEl.addEventListener('click', e => {
       if (T && T.mode === 'work' && !T.ended){ T.paused ||= Date.now(); T.away = true; save(); closeDp(); toast("It'll be here when you want it."); return; }
       DP.timer = null; save(); closeDp();
     },
-    grid: () => { N = { mode:'lib' }; drawDp(); },
-    pickAct: () => { N = baseN(b.dataset.id, { fromGrid:true }); drawDp(); },
-    random: () => { const id = suggest(); if (id){ N = baseN(id, { fromGrid:true, random:true }); drawDp(); } },
+    grid: () => { N = { mode:'dir' }; drawDp(); },
+    dir: () => { N = { mode:'energy', dir:b.dataset.v }; drawDp(); },
+    lv: () => { N = { mode:'match', dir:N.dir, lv:+b.dataset.v, page:0 }; drawDp(); },
+    more: () => { N.page++; drawDp(); },
+    pickAct: () => { N = baseN(b.dataset.id, { lv:N.lv, from:'match', back:{ dir:N.dir, lv:N.lv, page:N.page } }); drawDp(); },
+    random: () => { const id = suggest(); if (id){ N = baseN(id, { lv:1, from:'random' }); drawDp(); } },
+    back: () => {
+      if (N.mode === 'energy'){ N = { mode:'dir' }; return drawDp(); }
+      if (N.mode === 'match'){ N = { mode:'energy', dir:N.dir }; return drawDp(); }
+      if (N.mode === 'now' && N.from === 'match' && N.back){ N = { mode:'match', ...N.back }; return drawDp(); }
+      N = { mode:'dir' }; drawDp();
+    },
+    notimer: () => { const a = actOf(N.id); DP.log.push({ at:Date.now(), date:TODAY, id:a.id, cat:a.cat, mins:0, done:true }); save(); closeDp(); toast('Enjoy it.'); },
     resume: () => openResume(),
     minus: () => { const m = sessionOf().mins; N.mins = Math.max(2, m <= 5 ? m - 1 : m - 5); drawDp(); },
     plus: () => { const m = sessionOf().mins; N.mins = Math.min(120, m < 5 ? m + 1 : m + 5); drawDp(); },
@@ -1592,12 +1745,12 @@ dpEl.addEventListener('click', e => {
       if (T.mode === 'break' && T.prev) return startDp(T.prev.id, T.prev.mins, T.prev.text, 'work', T.prev.logAt);
       startDp(T.id, T.len, T.text, 'work', T.logAt);
     },
-    rotate: () => { DP.timer = null; save(); N = { mode:'lib' }; drawDp(); },
+    rotate: () => { DP.timer = null; save(); N = { mode:'dir' }; drawDp(); },
     break: () => { const prev = { id:T.id, mins:T.len, text:T.text, logAt:T.logAt }; startDp(T.id, 5, '', 'break'); DP.timer.prev = prev; save(); },
     doneNow: () => { DP.timer = null; save(); closeDp(); toast('Something counts.'); },
   })[b.dataset.n]?.();
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && N && (N.mode === 'now' || N.mode === 'lib' || N.mode === 'check')) closeDp(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && N && ['now','dir','energy','match','check'].includes(N.mode)) closeDp(); });
 $('#nowBtn').addEventListener('click', () => DP.timer && !DP.timer.away ? (N = { mode: DP.timer.ended ? 'end' : 'timer' }, showDp()) : openLibrary());
 
 /* ---- Today card taps ---- */
@@ -1618,21 +1771,23 @@ let ED = null;
 function openLib(){
   ED = null;
   showSheet(`<div class="grab"></div><section class="card"><h2>${ic('sprout')}All practices</h2>
-    <p class="hint" style="margin-top:-6px">Tap the circle to keep one in or out of the rotation.</p>
+    <p class="flabel" style="margin-top:0">Your three directions</p>
+    <div class="dirs-edit">${DP.dirs.map((d,i) => `<div class="dir-edit">${ic(d.icon)}<input class="field" data-dirname="${i}" maxlength="20" value="${esc(d.name)}" aria-label="Direction name"><input class="field" data-dirline="${i}" maxlength="60" value="${esc(d.line)}" aria-label="Direction line"></div>`).join('')}</div>
+    <p class="hint">Tap the circle to keep a practice in or out of the suggestions.</p>
     <div class="lib">${DP.acts.map(a => `<div class="lib-row${a.on ? '' : ' off'}">
         <button class="pp-check" data-d="toggle" data-id="${a.id}" role="checkbox" aria-checked="${a.on}" aria-label="In rotation: ${esc(a.name)}"><span class="box">${ic('check2')}</span></button>
-        <button class="lib-main" data-d="edit" data-id="${a.id}">${ic(a.icon)}<span><b>${esc(a.name)}</b><small>${a.dur.map(v => esc(typeof v === 'number' ? v : v)).join(' · ')}${a.dur.every(v => typeof v === 'number') ? ' min' : ''}${a.adj ? ` · ${esc(adjLabel(a))}` : ''}</small></span>${ic('edit')}</button>${a.adj ? `<button class="lib-undo" data-d="undo" data-id="${a.id}">Undo</button>` : ''}</div>`).join('')}</div>
+        <button class="lib-main" data-d="edit" data-id="${a.id}">${ic(a.icon)}<span><b>${esc(a.name)}</b><small>${esc(dirOf(a.dir)?.name || '')} · ${a.dur.map(v => esc(typeof v === 'number' ? v : v)).join(' · ')}${a.dur.every(v => typeof v === 'number') ? ' min' : ''}${a.adj ? ` · ${esc(adjLabel(a))}` : ''}</small></span>${ic('edit')}</button>${a.adj ? `<button class="lib-undo" data-d="undo" data-id="${a.id}">Undo</button>` : ''}</div>`).join('')}</div>
     <button class="big-btn soft" data-d="new" style="margin-top:12px">${ic('plus')}Add your own</button></section>`);
 }
 function openEdit(id){
-  const a = id ? actOf(id) : { id:'', name:'', icon:'circleDot', cat:'creative', sub:'', dur:[5,15,30], steps:['','',''], on:true, custom:true };
-  ED = { ...a, dur:[...a.dur], steps:[...a.steps], isNew:!id };
+  const a = id ? actOf(id) : { id:'', name:'', icon:'circleDot', cat:'creative', dir:'personal', sub:'', dur:[5,15,30], steps:['','',''], titles:['','',''], intros:['','',''], on:true, custom:true };
+  ED = { ...a, dur:[...a.dur], steps:[...a.steps], titles:[...(a.titles || a.steps)], isNew:!id };
   showSheet(`<div class="grab"></div><section class="card"><h2>${ic(a.icon)}${id ? 'Edit practice' : 'Add your own'}</h2>
     <label class="flabel">Name</label><input class="field" id="lName" maxlength="40" value="${esc(ED.name)}" placeholder="Pottery, Guitar, Swimming…">
-    <label class="flabel">Area</label><div class="caps areas-pick">${CATS.map(([c,l]) => `<button data-d="area" data-v="${c}" aria-pressed="${ED.cat === c}">${l}</button>`).join('')}</div>
-    <label class="flabel">Minutes on a difficult · regular · good day</label>
-    <div class="lens">${[0,1,2].map(i => `<input class="field" id="l${i}" inputmode="text" maxlength="12" value="${esc(ED.dur[i])}">`).join('')}</div>
-    <label class="flabel">How I begin</label><input class="field" id="lStep" maxlength="90" value="${esc(ED.steps[0])}" placeholder="One small first step">
+    <label class="flabel">Direction</label><div class="caps areas-pick">${DP.dirs.map(d => `<button data-d="dirpick" data-v="${d.id}" aria-pressed="${ED.dir === d.id}">${esc(d.name)}</button>`).join('')}</div>
+    ${ENERGY_LV.map(([t],k) => `<div class="lvl"><p class="flabel">${t}</p>
+      <div class="lvl-row"><input class="field" id="t${k}" maxlength="40" value="${esc(ED.titles[k] || '')}" placeholder="What, e.g. Explore one setting"><input class="field mins" id="l${k}" maxlength="12" value="${esc(ED.dur[k])}" aria-label="Minutes"></div>
+      <input class="field" id="s${k}" maxlength="90" value="${esc(ED.steps[k] || '')}" placeholder="How I begin"></div>`).join('')}
     <label class="flabel">What do you enjoy about this? (optional)</label><input class="field" id="lEnjoy" maxlength="90" value="${esc(ED.enjoy || '')}" placeholder="Beautiful light, experimenting…">
     <div class="sheet-actions" style="margin-top:14px">
       <button class="btn ghost" data-d="${a.custom && id ? 'del' : 'lib'}">${a.custom && id ? 'Delete' : 'Back'}</button>
@@ -1646,6 +1801,7 @@ $('#sheet').addEventListener('click', e => {
   if (f === 'edit') return openEdit(b.dataset.id);
   if (f === 'new') return openEdit(null);
   if (f === 'lib') return openLib();
+  if (f === 'dirpick'){ ED.dir = b.dataset.v; $('#sheet').querySelectorAll('[data-d="dirpick"]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === ED.dir)); return; }
   if (f === 'area'){ ED.cat = b.dataset.v; $('#sheet').querySelectorAll('[data-d="area"]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === ED.cat)); return; }
   if (f === 'del'){
     if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Sure?'; return; }
@@ -1654,14 +1810,21 @@ $('#sheet').addEventListener('click', e => {
   if (f === 'saveAct'){
     const name = $('#lName').value.trim(); if (!name) return $('#lName').focus();
     const dur = [0,1,2].map(i => { const v = $('#l' + i).value.trim(); return /^\d+$/.test(v) ? Math.max(1, +v) : (v || ED.dur[i]); });
-    const step = $('#lStep').value.trim();
-    const steps = ED.custom ? [step || 'Begin with the smallest part.', step ? `${step.replace(/\.$/, '')}, then keep going gently.` : 'Keep going gently.', step ? `${step.replace(/\.$/, '')}, and stay with it.` : 'Stay with it.'] : [step || ED.steps[0], ED.steps[1], ED.steps[2]];
+    const steps = [0,1,2].map(i => $('#s' + i).value.trim() || ED.steps[i] || 'Begin with the smallest part.');
+    const titles = [0,1,2].map(i => $('#t' + i).value.trim() || ED.titles[i] || name);
     const enjoy = $('#lEnjoy').value.trim();
-    const { isNew, ...a } = { ...ED, name, dur, steps, enjoy, sub: ED.custom ? catName(ED.cat) : ED.sub };
+    const cat = ED.custom ? CAT_OF_DIR[ED.dir] : ED.cat;
+    const { isNew, ...a } = { ...ED, name, dur, steps, titles, enjoy, cat, sub: ED.custom ? (dirOf(ED.dir)?.name || '') : ED.sub };
     if (isNew){ a.id = 'c' + Date.now().toString(36); DP.acts.push(a); }
     else Object.assign(actOf(ED.id), a);
     save(); render(); toast('Saved'); openLib();
   }
+});
+
+$('#sheet').addEventListener('input', e => {
+  const t = e.target, n = t.dataset.dirname, l = t.dataset.dirline;
+  if (n !== undefined && t.value.trim()){ DP.dirs[+n].name = t.value.trim(); save(); }
+  if (l !== undefined){ DP.dirs[+l].line = t.value.trim(); save(); }
 });
 
 /* ---- Progress: areas ---- */

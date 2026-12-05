@@ -1,5 +1,5 @@
 // from here. — offline support. Bump VERSION after changing any file.
-const VERSION = 'fromhere-v9';
+const VERSION = 'fromhere-v10';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'fonts/alexandria-latin.woff2', 'fonts/alexandria-latin-ext.woff2', 'fonts/outfit-latin.woff2', 'fonts/outfit-latin-ext.woff2'];
 
