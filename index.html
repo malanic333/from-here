@@ -3,38 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>from here.</title>
+<title>plia.</title>
 <meta name="theme-color" content="#E6D1B4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="from here">
+<meta name="apple-mobile-web-app-title" content="plia">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap">
+<link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alexandria-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <div class="wrap">
+  <section class="home" id="home">
+    <div class="home-top"><span class="brand">plia.</span><button class="more-btn" id="moreBtn" type="button" aria-label="More"><span data-icon="dots"></span></button></div>
+    <button class="hb hb-spiral" id="spiralBtn" type="button"><span data-icon="anchor"></span><span>I'm spiralling</span></button>
+    <button class="hb hb-stuck" id="nowBtn" type="button"><svg class="needle" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M20.6 3.4 14.7 14.7 3.4 20.6 9.3 9.3ZM12 10.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 1 0 0-2.8Z"/></svg><span>I'm stuck</span></button>
+  </section>
+  <div id="waiting"></div>
+  <div id="checkin"></div>
+
+  <div class="more" id="more" hidden>
+  <button class="back-home" id="homeBtn" type="button"><span data-icon="left"></span>plia.</button>
   <header class="card head">
     <p class="dates">01 DEC — 15 DEC 2026</p>
-    <h1>from here.</h1>
+    <h1>plia.</h1>
     <p class="sub">A small experiment in living.</p>
     <hr>
     <p class="mantra" id="mantra"></p>
     <nav class="tabs" id="tabs"></nav>
   </header>
 
-  <button class="spiral" id="spiralBtn" type="button">
-    <span class="spiral-line">I want my attention back.</span>
-    <span class="spiral-icon" data-icon="anchor"></span>
-    <span class="spiral-label">I'm spiralling</span>
-  </button>
-
   <main id="view"></main>
+  </div>
 </div>
 
 <!-- spiral overlay -->
@@ -45,18 +49,13 @@
     <p class="breath-word" id="breathWord">Breathe in</p>
     <p class="breath-count" id="breathCount"></p>
   </div>
-  <div class="calm-stage" id="calmBack" hidden>
-    <span class="calm-icon" data-icon="anchor"></span>
-    <p class="calm-q">Where am I returning to?</p>
-    <div class="return-grid">
-      <button type="button" data-return="work"><span>💻</span>My work</button>
-      <button type="button" data-return="body"><span>🚿</span>My body</button>
-      <button type="button" data-return="home"><span>🏡</span>My home</button>
-      <button type="button" data-return="life"><span>🐕</span>My life</button>
-    </div>
-    <p class="calm-line">I don't have to resolve everything to return to my life.</p>
-  </div>
 </section>
+
+<!-- guided practice -->
+<section class="px" id="px" hidden role="dialog" aria-modal="true" aria-label="Practice"></section>
+
+<!-- daily practice: what can I do now? + timer -->
+<section class="px dp" id="dp" hidden role="dialog" aria-modal="true" aria-label="Daily practice"></section>
 
 <!-- outreach sheet -->
 <div class="scrim" id="scrim" hidden></div>

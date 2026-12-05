@@ -1,6 +1,7 @@
 // from here. — offline support. Bump VERSION after changing any file.
-const VERSION = 'fromhere-v3';
-const FILES = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'fromhere-v8';
+const FILES = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+  'fonts/alexandria-latin.woff2', 'fonts/alexandria-latin-ext.woff2', 'fonts/outfit-latin.woff2', 'fonts/outfit-latin-ext.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -12,17 +13,6 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Google Fonts: keep a copy the first time, then use it offline
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    e.respondWith(caches.open(VERSION + '-fonts').then(async c => {
-      const hit = await c.match(req);
-      if (hit) return hit;
-      const res = await fetch(req);
-      c.put(req, res.clone());
-      return res;
-    }));
-    return;
-  }
   if (url.origin !== location.origin) return;
   // app files: network first (so updates arrive), cache when offline
   e.respondWith(fetch(req).then(res => {
